@@ -12,34 +12,6 @@
 
 #include "config.h"
 
-int
-	parse_dimensions(t_config *config, char const *line)
-{
-	int		i;
-	int		tmp;
-	t_str	*str;
-	t_str	*param;
-
-	i = 0;
-	while (line[++i])
-		if (line[i] != ' ' && line[i] < '0' && line[i] > '9')
-			return (0);
-	str = NULL;
-	if (!(str = ft_split(line, ' '))
-		|| str_length(str) != 3)
-		return (str_clear(&str));
-	param = str->next;
-	tmp = ft_atoi(param->content);
-	if (tmp <= 1)
-		return (str_clear(&str));
-	config->requested_width = tmp;
-	param = param->next;
-	tmp = ft_atoi(param->content);
-	if (tmp <= 1)
-		return (str_clear(&str));
-	config->requested_height = tmp;
-	return (str_clear(&str) | 1);
-}
 
 static int
 	str_to_color(t_str *str)

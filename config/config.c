@@ -62,9 +62,7 @@ int
 static int
 	config_key(char const *line)
 {
-	if (line[0] == 'R' && line[1] == ' ')
-		return (C_R);
-	else if (line[0] == 'N' && line[1] == 'O')
+	if (line[0] == 'N' && line[1] == 'O')
 		return (C_NO);
 	else if (line[0] == 'S' && line[1] == 'O')
 		return (C_SO);
@@ -72,16 +70,6 @@ static int
 		return (C_WE);
 	else if (line[0] == 'E' && line[1] == 'A')
 		return (C_EA);
-	else if (line[0] == 'S' && line[1] == 'T')
-		return (C_ST);
-	else if (line[0] == 'F' && line[1] == 'T')
-		return (C_FT);
-	else if (line[0] == 'S' && line[1] == ' ')
-		return (C_S);
-	else if (line[0] == 'S' && line[1] == 'U')
-		return (C_SU);
-	else if (line[0] == 'S' && line[1] == 'C')
-		return (C_SC);
 	else if (line[0] == 'F' && line[1] == ' ')
 		return (C_F);
 	else if (line[0] == 'C' && line[1] == ' ')
@@ -107,9 +95,7 @@ int
 	key = config_key(line);
 	if (key != C_MAP && (config->set[key] || config->set[C_MAP]))
 		return (0);
-	if (key == C_R)
-		return (parse_dimensions(config, line));
-	else if (key >= C_NO && key <= C_ST)
+	if (key >= C_NO && key <= C_EA)
 		return (parse_texture(config, key, line));
 	else if (key == C_F || key == C_C)
 		return (parse_color(config, key, line));

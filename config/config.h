@@ -19,7 +19,7 @@
 # include "utils/utils.h"
 
 # define DIRECTIONS "NSEW"
-# define VALID_MAP_CHARACTERS " 01234NSEW"
+# define VALID_MAP_CHARACTERS " 01NSEW"
 
 # define FINT(x)			((int)floor(x))
 # define CHECK_TOP(p)		(FINT(p.x) >= 0 && FINT(p.y) >= 0)
@@ -28,31 +28,22 @@
 # define MAP(p, c) 			(c).map[(FINT(p.y) * (c).columns) + FINT(p.x)]
 # define MAP_XY(x, y, c) 	(c).map[(FINT(y) * (c).columns) + FINT(x)]
 
-# define C_R				0
-# define C_NO				1
-# define C_SO				2
-# define C_WE				3
-# define C_EA				4
-# define C_S				5
-# define C_SU				6
-# define C_SC				7
-# define C_FT				8
-# define C_ST				9
-# define C_F				10
-# define C_C				11
-# define C_MAP				12
-# define C_LAST				13
+# define C_NO				0
+# define C_SO				1
+# define C_WE				2
+# define C_EA				3
+# define C_F				4
+# define C_C				5
+# define C_MAP				6
+# define C_LAST				7
 
-# define TEXTURES			9
+# define TEXTURES			6
 # define TEX_NORTH			0
 # define TEX_SOUTH			1
 # define TEX_WEST			2
 # define TEX_EAST			3
 # define TEX_SKY			4
 # define TEX_FLOOR			5
-# define TEX_SPRITE			6
-# define TEX_SPRITE_UP		7
-# define TEX_SPRITE_C		8
 
 typedef struct	s_config
 {
@@ -73,8 +64,6 @@ typedef struct	s_config
 void			init_config(t_config *config);
 
 int				clear_config(t_config *config);
-
-int				parse_dimensions(t_config *config, char const *line);
 
 int				parse_texture(t_config *config, int key, char const *line);
 

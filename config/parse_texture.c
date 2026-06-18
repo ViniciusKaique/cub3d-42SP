@@ -42,17 +42,7 @@ static int
 		return (TEX_SOUTH);
 	else if (key == C_WE)
 		return (TEX_WEST);
-	else if (key == C_EA)
-		return (TEX_EAST);
-	else if (key == C_ST)
-		return (TEX_SKY);
-	else if (key == C_FT)
-		return (TEX_FLOOR);
-	else if (key == C_SU)
-		return (TEX_SPRITE_UP);
-	else if (key == C_SC)
-		return (TEX_SPRITE_C);
-	return (TEX_SPRITE);
+	return (TEX_EAST);
 }
 
 int
@@ -67,7 +57,7 @@ int
 		free(config->tex_path[index]);
 		config->tex_path[index] = NULL;
 	}
-	if (!(path = path_from_line((index == TEX_SPRITE) ? 1 : 2, line)))
+	if (!(path = path_from_line(2, line)))
 		return (0);
 	config->tex_path[index] = path;
 	return (1);

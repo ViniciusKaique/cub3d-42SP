@@ -14,6 +14,7 @@
 # define UTILS_H
 
 # include <stdlib.h>
+# include <stdint.h>
 
 # define PTR_CAST(a)	(void*)((uintptr_t)(a))
 # define MAX(a, b)		((a > b) ? a : b)

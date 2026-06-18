@@ -52,13 +52,11 @@
 
 int				exit_error(t_game *game, char const *str);
 
-void			init_game(t_game *game, int save_opt);
+void			init_game(t_game *game);
 
 int				finish_init(t_game *game);
 
 int				exit_game(t_game *game, int code);
-
-int				screenshot(t_game *game);
 
 int				exit_hook(t_game *game);
 
@@ -67,7 +65,5 @@ int				key_press(int keycode, t_game *game);
 int				key_release(int keycode, t_game *game);
 
 int				main_loop(t_game *game);
-
-int				save_bmp(t_game *game);
 
 #endif

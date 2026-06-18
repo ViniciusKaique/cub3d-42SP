@@ -53,12 +53,8 @@ int
 		game->rotate.y = 0;
 	else if (keycode == KEY_ESC)
 		return (exit_game(game, EXIT_SUCCESS));
-	else if (keycode == KEY_I)
-		game->options = game->options ^ FLAG_UI;
 	else if (keycode == KEY_L)
 		game->options = game->options ^ FLAG_SHADOWS;
-	else if (keycode == KEY_O)
-		game->options = game->options ^ FLAG_CROSSHAIR;
 	return (0);
 }
 
@@ -81,8 +77,6 @@ int
 	}
 	if (update)
 	{
-		if (game->to_collect > 0)
-			check_quest(game);
 		MAP(game->camera.pos, game->config) = 'A';
 		update_screen(game);
 		update_window(game);

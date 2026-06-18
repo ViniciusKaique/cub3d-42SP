@@ -10,7 +10,7 @@
 #                                                                              #
 # **************************************************************************** #
 
-SRCS			=	main.c cub3d.c game.c bmp.c \
+SRCS			=	main.c cub3d.c game.c \
 					config/config.c config/map.c config/map_check.c \
 					config/parse_params.c config/parse_texture.c \
 					utils/ft_strlen.c utils/ft_substr.c utils/ft_in_set.c \
@@ -19,14 +19,13 @@ SRCS			=	main.c cub3d.c game.c bmp.c \
 					utils/ft_strcmp.c utils/ft_write.c utils/ft_endwith.c \
 					gnl/get_next_line.c gnl/get_next_line_utils.c \
 					engine/window.c engine/camera.c engine/shortcuts.c \
-					engine/raycast.c engine/draw.c engine/sprite.c \
-					engine/color.c engine/screen.c engine/ui.c \
+					engine/raycast.c engine/draw.c \
+					engine/color.c engine/screen.c \
 					engine/texture.c engine/tables.c engine/draw_wall.c \
-					engine/draw_sky_floor.c engine/quest.c \
-					engine/sprite_utils.c engine/crosshair.c
+					engine/draw_sky_floor.c
 OBJS			= $(SRCS:.c=.o)
 
-CC				= gcc
+CC				= cc
 RM				= rm -f
 CFLAGS			= -O3 -Wall -Wextra -Werror -I.
 LIBS			= -Lmlx -lmlx -framework OpenGL -framework AppKit -lm
@@ -37,7 +36,9 @@ NAME			= cub3D
 all:			$(NAME)
 
 $(NAME):		$(MLX) $(OBJS)
-				gcc ${CFLAGS} -o ${NAME} ${OBJS} ${LIBS}
+				cc ${CFLAGS} -o ${NAME} ${OBJS} ${LIBS}
+
+bonus:			all
 
 $(MLX):
 				@$(MAKE) -C mlx
@@ -52,4 +53,4 @@ fclean:			clean
 
 re:				fclean $(NAME)
 
-.PHONY:			all clean fclean re
+.PHONY:			all clean fclean re bonus

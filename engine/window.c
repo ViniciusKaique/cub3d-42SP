@@ -70,6 +70,4 @@ void
 
 	w = &game->window;
 	mlx_put_image_to_window(w->ptr, w->win, w->screen.img, 0, 0);
-	if (game->options & FLAG_UI)
-		write_ui_text(game);
 }
