@@ -23,8 +23,8 @@ int
 		&& pos->y >= 0 && pos->y < tex->height)
 	{
 		return (*(int *)(tex->ptr
-				+ (4 * tex->width * (int)pos->y)
-				+ (4 * (int)pos->x)));
+			+ (4 * tex->width * (int)pos->y)
+			+ (4 * (int)pos->x)));
 	}
 	return (0x0);
 }
@@ -61,11 +61,13 @@ int
 	pos.x = start->x;
 	limit = (int)window->size.y;
 	i = 0;
-	while (i < length && (j = start->y + i) < limit)
+	j = start->y;
+	while (i < length && j < limit)
 	{
 		pos.y = j;
 		draw_pixel(window, &pos, color);
 		i++;
+		j++;
 	}
 	return (1);
 }

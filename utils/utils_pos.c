@@ -13,6 +13,23 @@
 #include "../cub3d.h"
 
 /*
+** Conta quantos elementos (nós) existem na lista encadeada 'str'.
+*/
+int
+	str_length(t_str *str)
+{
+	int	i;
+
+	i = 0;
+	while (str)
+	{
+		str = str->next;
+		i++;
+	}
+	return (i);
+}
+
+/*
 ** Devolve o último nó da lista 'str' (ou NULL se a lista estiver vazia).
 */
 t_str

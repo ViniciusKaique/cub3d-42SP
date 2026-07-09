@@ -13,42 +13,6 @@
 #include "../cub3d.h"
 
 /*
-** Desenha a fatia vertical de parede correspondente a uma coluna de tela.
-** Se a textura dessa direção não carregou, usa a cor de reserva
-** (config->c) em vez de travar o programa.
-*/
-static void
-	draw_wall(t_game *g, t_raysult *r)
-{
-	t_pos	p_tex;
-	t_tex	*tex;
-	t_pos	pixel;
-	int		y;
-	int		top;
-
-	tex = &g->tex[r->direction];
-	top = ft_max(0, g->window.half.y - (r->height / 2.));
-	set_pos(&pixel, r->column, top);
-	if (!tex->tex)
-	{
-		draw_vertical_line(&g->window, &pixel, r->height,
-			g->config.c[r->direction]);
-		return ;
-	}
-	init_draw_wall(tex, r, &p_tex);
-	y = 0;
-	while (y < r->height && top < g->window.size.y)
-	{
-		pixel.y = top;
-		p_tex.y = (int)((pixel.y * 2 - g->window.size.y + r->height)
-				* ((tex->height / 2.) / r->height));
-		draw_pixel(&g->window, &pixel, get_tex_color(tex, &p_tex));
-		y++;
-		top++;
-	}
-}
-
-/*
 ** Preenche o teto (acima da parede) e o chão (abaixo da parede) da
 ** coluna atual com as cores sólidas configuradas em F/C. A altura da
 ** parede (ray->height) já diz onde o teto termina e o chão começa.

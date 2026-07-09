@@ -57,7 +57,9 @@ int
 	while (str[i] == '\t' || str[i] == '\n' || str[i] == '\v'
 		|| str[i] == '\f' || str[i] == '\r' || str[i] == ' ')
 		i++;
-	is_neg = (str[i] == '-') ? -1 : 1;
+	is_neg = 1;
+	if (str[i] == '-')
+		is_neg = -1;
 	if (is_neg == -1 || str[i] == '+')
 		i++;
 	res = 0;
@@ -97,20 +99,21 @@ t_str
 }
 
 /*
-** Conta quantos elementos (nós) existem na lista encadeada 'str'.
+** Recorta org[start..start+len) como um novo pedaço e adiciona ao
+** final de 'str', se 'len' for maior que zero. Usada por ft_split()
+** tanto dentro do laço quanto para o último pedaço, após o laço.
 */
-int
-	str_length(t_str *str)
+static int
+	add_piece(t_str **str, char const *org, int start, int len)
 {
-	int	i;
-
-	i = 0;
-	while (str)
+	if (len <= 0)
+		return (1);
+	if (!str_add_back(str, ft_substr(org, start, len)))
 	{
-		str = str->next;
-		i++;
+		str_clear(str);
+		return (0);
 	}
-	return (i);
+	return (1);
 }
 
 /*
@@ -133,22 +136,13 @@ t_str
 	{
 		if (org[i] == sep)
 		{
-			if (i - start > 0
-				&& !str_add_back(&str, ft_substr(org, start, i - start)))
-			{
-				str_clear(&str);
+			if (!add_piece(&str, org, start, i - start))
 				return (NULL);
-			}
-			start = ++i;
+			start = i + 1;
 		}
-		else
-			i++;
+		i++;
 	}
-	if (i - start > 0
-		&& !str_add_back(&str, ft_substr(org, start, i - start)))
-	{
-		str_clear(&str);
+	if (!add_piece(&str, org, start, i - start))
 		return (NULL);
-	}
 	return (str);
 }

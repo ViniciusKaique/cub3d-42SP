@@ -44,9 +44,10 @@ void
 }
 
 /*
-** Define a direção inicial da câmera (dir) e o plano de câmera (plane,
-** usado para abrir o campo de visão) de acordo com a letra de spawn
-** encontrada (N/S/E/W). Depois apaga essa letra do mapa (vira '0',
+** Define a direção inicial da câmera (dir) de acordo com a letra de
+** spawn encontrada (N/S/E/W), e a partir dela deriva x_dir (vetor
+** perpendicular) e plane = -fov * x_dir (plano de câmera, usado para
+** abrir o campo de visão). Depois apaga a letra do mapa (vira '0',
 ** célula livre), já que ela só servia para indicar o ponto de partida.
 */
 void
@@ -56,26 +57,16 @@ void
 
 	key = map_at(camera->pos, config);
 	if (key == 'N')
-	{
 		set_pos(&camera->dir, 0., -1.);
-		set_pos(&camera->plane, config->fov, 0.);
-	}
 	else if (key == 'E')
-	{
 		set_pos(&camera->dir, 1., 0.);
-		set_pos(&camera->plane, 0., config->fov);
-	}
 	else if (key == 'S')
-	{
 		set_pos(&camera->dir, 0., 1.);
-		set_pos(&camera->plane, -config->fov, 0.);
-	}
 	else if (key == 'W')
-	{
 		set_pos(&camera->dir, -1., 0.);
-		set_pos(&camera->plane, 0., -config->fov);
-	}
 	set_pos(&camera->x_dir, camera->dir.y, -camera->dir.x);
+	set_pos(&camera->plane, -config->fov * camera->x_dir.x,
+		-config->fov * camera->x_dir.y);
 	config->map[(int)floor(camera->pos.y) * config->columns
 		+ (int)floor(camera->pos.x)] = '0';
 }

@@ -22,30 +22,42 @@ static int
 	write_next_line(t_str **str, char **line)
 {
 	int		idx[2];
-	int		remaining;
 	t_str	*next;
 
 	idx[1] = 0;
-	remaining = 0;
 	while (*str)
 	{
 		idx[0] = 0;
 		while ((*str)->content[idx[0]] && (*str)->content[idx[0]] != '\n')
 			(*line)[idx[1]++] = (*str)->content[idx[0]++];
-		if ((*str)->content[idx[0]++] == '\n' && (remaining = 1))
-		{
-			idx[1] = 0;
-			while ((*str)->content[idx[0]])
-				(*str)->content[idx[1]++] = (*str)->content[idx[0]++];
-			(*str)->content[idx[1]] = 0;
+		if ((*str)->content[idx[0]] == '\n')
 			break ;
-		}
 		next = (*str)->next;
 		free((*str)->content);
 		free(*str);
 		*str = next;
 	}
-	return (remaining);
+	if (!*str)
+		return (0);
+	idx[0]++;
+	idx[1] = 0;
+	while ((*str)->content[idx[0]])
+		(*str)->content[idx[1]++] = (*str)->content[idx[0]++];
+	(*str)->content[idx[1]] = 0;
+	return (1);
+}
+
+/*
+** Remove o nó 'node' da lista (religando 'prev' em 'next', se houver
+** um nó anterior) e libera sua memória. Usada só por free_all().
+*/
+static void
+	remove_fd(t_fd *node, t_fd *prev, t_fd *next)
+{
+	str_clear(&node->str);
+	free(node);
+	if (prev)
+		prev->next = next;
 }
 
 /*
@@ -53,34 +65,62 @@ static int
 ** (erro fatal); senão libera só o nó daquele fd específico (fim de arquivo
 ** normal). 'buf' é um buffer solto extra para liberar junto, se houver.
 */
-static int
+int
 	free_all(t_fd **list, int fd, char *buf)
 {
 	t_fd	*first;
-	t_fd	*lt[2];
+	t_fd	*prev;
+	t_fd	*next;
 
-	first = (list) ? *list : NULL;
-	lt[0] = NULL;
-	while (list && *list)
-	{
-		lt[1] = (*list)->next;
-		if (fd < 0 || (*list)->fd == fd)
-		{
-			if (first == (*list))
-				first = lt[1];
-			str_clear(&(*list)->str);
-			free((*list));
-			if (lt[0])
-				lt[0]->next = lt[1];
-		}
-		lt[0] = (*list);
-		(*list) = lt[1];
-	}
-	if (list)
-		*list = first;
 	if (buf)
 		free(buf);
+	if (!list)
+		return (0);
+	first = *list;
+	prev = NULL;
+	while (*list)
+	{
+		next = (*list)->next;
+		if (fd < 0 || (*list)->fd == fd)
+		{
+			if (first == *list)
+				first = next;
+			remove_fd(*list, prev, next);
+		}
+		else
+			prev = *list;
+		*list = next;
+	}
+	*list = first;
 	return (0);
+}
+
+/*
+** Acha (ou cria) o nó do fd, garante que exista pelo menos uma linha
+** completa guardada (lendo mais do arquivo se preciso), e devolve o
+** resultado dessa leitura (0/1), ou um valor negativo (já com toda a
+** limpeza feita) se algo tiver falhado.
+*/
+static int
+	start_read(t_fd **list, int fd, t_fd **current, int *read_rem)
+{
+	int	r;
+
+	*current = find_fd(list, fd, read_rem);
+	if (!*current)
+		return (free_all(list, -1, NULL) | -1);
+	if (!*read_rem && (*current)->str)
+		*read_rem = !find_nl((*current)->str, NULL);
+	r = 0;
+	if (*read_rem)
+		r = read_file_until_nl(&(*current)->str, fd);
+	if (r < 0)
+	{
+		if (r == -1)
+			return (free_all(list, -1, NULL) | -1);
+		return (free_all(list, fd, NULL) | -1);
+	}
+	return (r);
 }
 
 /*
@@ -96,26 +136,19 @@ int
 	static t_fd	*list = NULL;
 	t_fd		*current;
 	int			read_rem;
-	char		*buffer;
 	int			r;
 
-	current = find_fd(&list, fd, &read_rem);
-	if (!current)
-		return (free_all(&list, -1, NULL) | -1);
-	if ((buffer = NULL) || (!read_rem && current->str))
-		read_rem = !find_nl(current->str, NULL);
-	if (read_rem && (r = read_file_until_nl(&current->str, fd)) < 0)
-		return (free_all(&list, (r == -1) ? -1 : fd, NULL) | -1);
+	r = start_read(&list, fd, &current, &read_rem);
+	if (r < 0)
+		return (r);
 	if (!malloc_next_line(&current->str, line))
 		return (free_all(&list, -1, NULL) | -1);
-	if (!(read_rem = write_next_line(&current->str, line)))
+	read_rem = write_next_line(&current->str, line);
+	if (!read_rem)
 	{
-		buffer = (char *)malloc(sizeof(*buffer) * (BUFFER_SIZE + 1));
-		if (!buffer)
-			return (free_all(&list, -1, NULL));
-		r = read_file(&current->str, buffer, fd);
-		if (free_all(NULL, -1, buffer) || r < 0)
-			return (free_all(&list, fd, NULL) | -1);
+		r = read_ahead(&current->str, fd, &list);
+		if (r < 0)
+			return (r);
 	}
 	if (r > 0 || read_rem)
 		return (1);
