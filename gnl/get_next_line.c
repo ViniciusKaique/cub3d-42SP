@@ -1,50 +1,24 @@
-#include "get_next_line.h"
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: vinpache <vinpache@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/07/09 15:45:45 by vinpache          #+#    #+#             */
+/*   Updated: 2026/07/09 15:45:46 by vinpache         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
-int
-	read_file_until_nl(t_str **str, int fd)
-{
-	char	*buffer;
-	int		r;
+#include "../cub3d.h"
 
-	if (!(buffer = (char *)malloc(sizeof(*buffer) * (BUFFER_SIZE + 1))))
-		return (-1);
-	while ((r = read_file(str, buffer, fd)) > 0)
-		if (find_nl(NULL, buffer))
-			break ;
-	free(buffer);
-	if (r < 0)
-		return (-2);
-	return (1);
-}
-
-int
-	malloc_next_line(t_str **str, char **line)
-{
-	t_str	*first;
-	int		i;
-	int		j;
-	char	*buffer;
-
-	first = *str;
-	j = 0;
-	while (*str)
-	{
-		i = 0;
-		while ((*str)->content[i] && (*str)->content[i] != '\n' && ++j)
-			i++;
-		if ((*str)->content[i] == '\n')
-			break ;
-		*str = (*str)->next;
-	}
-	*str = first;
-	if (!(buffer = (char *)malloc(sizeof(*buffer) * (j + 1))))
-		return (0);
-	*line = buffer;
-	(*line)[j] = 0;
-	return (1);
-}
-
-int
+/*
+** Copia para *line todo o conteúdo guardado até o primeiro '\n'
+** (sem incluir o '\n'), liberando os pedaços já consumidos e
+** deslocando o restante da linha seguinte para o início do buffer.
+** Retorna 1 se ainda sobrou conteúdo não lido no fd, 0 caso contrário.
+*/
+static int
 	write_next_line(t_str **str, char **line)
 {
 	int		idx[2];
@@ -74,6 +48,11 @@ int
 	return (remaining);
 }
 
+/*
+** Libera a lista de descritores 'list'. Se 'fd' for negativo, libera tudo
+** (erro fatal); senão libera só o nó daquele fd específico (fim de arquivo
+** normal). 'buf' é um buffer solto extra para liberar junto, se houver.
+*/
 static int
 	free_all(t_fd **list, int fd, char *buf)
 {
@@ -104,6 +83,13 @@ static int
 	return (0);
 }
 
+/*
+** Função pública do get_next_line: devolve, uma chamada por vez, a
+** próxima linha de 'fd' (sem o '\n'). Devolve 1 enquanto houver linha,
+** 0 no fim do arquivo (ou erro). *line é alocado internamente; quem
+** chama deve dar free() depois de usar. 'list' é static para lembrar
+** o estado de cada fd entre uma chamada e a próxima.
+*/
 int
 	get_next_line(int fd, char **line)
 {
@@ -113,7 +99,8 @@ int
 	char		*buffer;
 	int			r;
 
-	if (!(current = find_fd(&list, fd, &read_rem)))
+	current = find_fd(&list, fd, &read_rem);
+	if (!current)
 		return (free_all(&list, -1, NULL) | -1);
 	if ((buffer = NULL) || (!read_rem && current->str))
 		read_rem = !find_nl(current->str, NULL);
@@ -123,7 +110,8 @@ int
 		return (free_all(&list, -1, NULL) | -1);
 	if (!(read_rem = write_next_line(&current->str, line)))
 	{
-		if (!(buffer = (char*)malloc(sizeof(*buffer) * (BUFFER_SIZE + 1))))
+		buffer = (char *)malloc(sizeof(*buffer) * (BUFFER_SIZE + 1));
+		if (!buffer)
 			return (free_all(&list, -1, NULL));
 		r = read_file(&current->str, buffer, fd);
 		if (free_all(NULL, -1, buffer) || r < 0)

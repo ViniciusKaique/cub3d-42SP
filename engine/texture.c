@@ -1,21 +1,33 @@
-#include "engine.h"
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   texture.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: vinpache <vinpache@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/07/09 15:46:03 by vinpache          #+#    #+#             */
+/*   Updated: 2026/07/09 15:46:03 by vinpache         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
-static int
-	load_tex(t_window *window, t_tex *tex, char *path)
+#include "../cub3d.h"
+
+/*
+** Devolve o maior valor entre 'a' e 'b'. Usado para não deixar a
+** fatia de parede desenhada começar acima do topo da tela (ou seja,
+** numa coordenada Y negativa).
+*/
+double
+	ft_max(double a, double b)
 {
-	if (path)
-	{
-		tex->path = path;
-		if ((tex->tex = mlx_xpm_file_to_image(window->ptr,
-			path, &tex->width, &tex->height)))
-			tex->ptr = mlx_get_data_addr(tex->tex,
-				&tex->bpp, &tex->size_line, &tex->endian);
-		else
-			return (0);
-	}
-	return (1);
+	if (a > b)
+		return (a);
+	return (b);
 }
 
+/*
+** Libera as texturas carregadas (chamado ao encerrar o jogo).
+*/
 void
 	clear_textures(t_game *game)
 {
@@ -32,68 +44,44 @@ void
 	}
 }
 
-static int
-	line_is_empty(t_tex *tex, int line)
-{
-	int		i;
-	t_pos	pos;
-
-	pos.y = line;
-	i = 0;
-	while (i < tex->width)
-	{
-		pos.x = i;
-		if (get_tex_color(tex, &pos) != 0x0)
-			return (0);
-		i++;
-	}
-	return (1);
-}
-
-static int
-	column_is_empty(t_tex *tex, int column)
-{
-	int		i;
-	t_pos	pos;
-
-	pos.x = column;
-	i = 0;
-	while (i < tex->height)
-	{
-		pos.y = i;
-		if (get_tex_color(tex, &pos) != 0x0)
-			return (0);
-		i++;
-	}
-	return (1);
-}
-
-int
-	load_textures(t_game *game)
+/*
+** Pré-calcula, para cada coluna de tela, a coordenada usada no plano de
+** projeção (de -1.0 na borda esquerda a +1.0 na borda direita).
+** Evita recalcular essa conta a cada frame para cada raio lançado.
+*/
+static void
+	calculate_camera_x(double width, double *r)
 {
 	int	i;
-	int	j;
 
 	i = 0;
-	while (i < TEXTURES)
+	while (i < width)
 	{
-		if (!load_tex(&game->window, &game->tex[i], game->config.tex_path[i]))
-			return (0);
-		j = 0;
-		while (j < game->tex[i].height && column_is_empty(&game->tex[i], j))
-			j++;
-		game->tex[i].start.x = j;
-		while (j < game->tex[i].height && !column_is_empty(&game->tex[i], j))
-			j++;
-		game->tex[i].end.x = j;
-		j = 0;
-		while (j < game->tex[i].height && line_is_empty(&game->tex[i], j))
-			j++;
-		game->tex[i].start.y = j;
-		while (j < game->tex[i].height && !line_is_empty(&game->tex[i], j))
-			j++;
-		game->tex[i].end.y = j;
+		r[i] = ((2. * (double)i) / width) - 1.;
 		i++;
 	}
-	return (1);
+}
+
+/*
+** Pré-calcula o seno/cosseno do ângulo de rotação da câmera, nos dois
+** sentidos (esquerda/direita), para não repetir essas contas a cada
+** tecla de rotação pressionada.
+*/
+static void
+	calculate_cos_sin(double rotate_speed, double *cos_r, double *sin_r)
+{
+	cos_r[0] = cos(-rotate_speed);
+	cos_r[1] = cos(rotate_speed);
+	sin_r[0] = sin(-rotate_speed);
+	sin_r[1] = sin(rotate_speed);
+}
+
+/*
+** Monta as tabelas de pré-cálculo usadas pelo raycasting e pela rotação.
+*/
+void
+	make_tables(t_game *game)
+{
+	calculate_camera_x(game->window.size.x, game->camera_x);
+	calculate_cos_sin(game->config.rotate_speed, game->cos, game->sin);
 }

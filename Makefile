@@ -1,23 +1,28 @@
-SRCS			=	main.c cub3d.c game.c \
-					config/config.c config/map.c config/map_check.c \
-					config/parse_params.c config/parse_texture.c \
-					utils/ft_strlen.c utils/ft_substr.c utils/ft_in_set.c \
-					utils/str.c utils/ft_strdup.c utils/ft_split.c utils/ft_atoi.c \
-					utils/pos.c utils/ft_itoa.c utils/ft_memmove.c \
-					utils/ft_strcmp.c utils/ft_write.c utils/ft_endwith.c \
-					gnl/get_next_line.c gnl/get_next_line_utils.c \
-					engine/window.c engine/camera.c engine/shortcuts.c \
-					engine/raycast.c engine/draw.c \
-					engine/color.c engine/screen.c \
-					engine/texture.c engine/tables.c engine/draw_wall.c \
-					engine/draw_sky_floor.c
+# **************************************************************************** #
+#                                                                              #
+#                                                         :::      ::::::::    #
+#    Makefile                                           :+:      :+:    :+:    #
+#                                                     +:+ +:+         +:+      #
+#    By: vinpache <vinpache@student.42.fr>          +#+  +:+       +#+         #
+#                                                 +#+#+#+#+#+   +#+            #
+#    Created: 2026/07/09 15:45:15 by vinpache          #+#    #+#              #
+#    Updated: 2026/07/09 15:45:15 by vinpache         ###   ########.fr        #
+#                                                                              #
+# **************************************************************************** #
+
+SRCS			=	main.c game.c \
+					utils/utils_str.c utils/utils_list.c utils/utils_pos.c \
+					gnl/gnl_utils.c gnl/get_next_line.c \
+					config/config.c config/parse.c config/map_check.c config/map.c \
+					engine/window.c engine/camera.c engine/draw.c \
+					engine/raycast.c engine/dda.c engine/render.c engine/texture.c
 OBJS			= $(SRCS:.c=.o)
 
 CC				= cc
 RM				= rm -f
 CFLAGS			= -O3 -Wall -Wextra -Werror -I.
-LIBS			= -Lmlx -lmlx -framework OpenGL -framework AppKit -lm
-MLX				= libmlx.dylib
+LIBS			= -Lmlx -lmlx -lXext -lX11 -lm -lbsd
+MLX				= mlx/libmlx.a
 
 NAME			= cub3D
 
@@ -30,14 +35,13 @@ bonus:			all
 
 $(MLX):
 				@$(MAKE) -C mlx
-				@mv mlx/$(MLX) .
 
 clean:
 				@$(MAKE) -C mlx clean
-				$(RM) $(OBJS) $(BONUS_OBJS)
+				$(RM) $(OBJS)
 
 fclean:			clean
-				$(RM) $(NAME) $(MLX)
+				$(RM) $(NAME)
 
 re:				fclean $(NAME)
 

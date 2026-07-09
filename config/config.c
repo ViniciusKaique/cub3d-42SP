@@ -1,7 +1,24 @@
-#include "config.h"
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   config.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: vinpache <vinpache@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/07/09 15:46:09 by vinpache          #+#    #+#             */
+/*   Updated: 2026/07/09 15:59:34 by vinpache         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
-void
-	init_config(t_config *config)
+#include "../cub3d.h"
+
+/*
+** Preenche 'config' com os valores padrão antes de ler o arquivo .cub:
+** tamanho de janela padrão, nenhuma textura carregada, cores de parede
+** "de reserva" (usadas se uma textura não carregar), e nenhum elemento
+** do .cub marcado como já lido (config->set).
+*/
+void	init_config(t_config *config)
 {
 	int	i;
 
@@ -19,7 +36,6 @@ void
 	config->map = NULL;
 	config->rows = 0;
 	config->columns = 0;
-	config->save_arg = 0;
 	config->rotate_speed = .11;
 	config->move_speed = .11;
 	config->fov = .66;
@@ -28,8 +44,10 @@ void
 		config->set[i++] = 0;
 }
 
-int
-	clear_config(t_config *config)
+/*
+** Libera a memória alocada dentro de 'config' (caminhos de textura e mapa).
+*/
+int	clear_config(t_config *config)
 {
 	int	i;
 
@@ -47,77 +65,64 @@ int
 	return (0);
 }
 
-static int
-	config_key(char const *line)
+/*
+** Recorta os espaços em branco no início/fim de 'line' a partir do
+** índice 'start' e devolve uma cópia alocada só do caminho do arquivo.
+** Usado para ler o caminho depois do identificador (NO/SO/WE/EA).
+*/
+static char	*path_from_line(int start, char const *line)
 {
-	if (line[0] == 'N' && line[1] == 'O')
-		return (C_NO);
-	else if (line[0] == 'S' && line[1] == 'O')
-		return (C_SO);
-	else if (line[0] == 'W' && line[1] == 'E')
-		return (C_WE);
-	else if (line[0] == 'E' && line[1] == 'A')
-		return (C_EA);
-	else if (line[0] == 'F' && line[1] == ' ')
-		return (C_F);
-	else if (line[0] == 'C' && line[1] == ' ')
-		return (C_C);
-	return (C_MAP);
+	int		start_def;
+	int		end;
+	char	*path;
+
+	start_def = start;
+	while (line[start] && line[start] == ' ')
+		start++;
+	end = ft_strlen(line);
+	while (line[end] == ' ')
+		end--;
+	if (start == start_def || end - start <= 0)
+		return (NULL);
+	path = ft_substr(line, start, end - start);
+	if (!path)
+		return (NULL);
+	return (path);
 }
 
-int
-	parse_line(t_config *config, char const *line, t_str **map_buffer)
+/*
+** Converte o identificador (C_NO/C_SO/C_WE/C_EA) no índice usado nos
+** arrays de textura (TEX_NORTH..TEX_EAST).
+*/
+static int	texture_index(int key)
 {
-	static int	empty_in_map = 0;
-	static int	content_after = 0;
-	int			length;
-	int			key;
-
-	length = ft_strlen(line);
-	if (length == 0 && config->set[C_MAP])
-		empty_in_map = 1;
-	if (empty_in_map && content_after)
-		return (0);
-	if (length == 0)
-		return (1);
-	key = config_key(line);
-	if (key != C_MAP && (config->set[key] || config->set[C_MAP]))
-		return (0);
-	if (key >= C_NO && key <= C_EA)
-		return (parse_texture(config, key, line));
-	else if (key == C_F || key == C_C)
-		return (parse_color(config, key, line));
-	config->set[key] = 1;
-	if (empty_in_map)
-		content_after = 1;
-	return (!!str_add_back(map_buffer, ft_strdup(line)));
+	if (key == C_NO)
+		return (TEX_NORTH);
+	else if (key == C_SO)
+		return (TEX_SOUTH);
+	else if (key == C_WE)
+		return (TEX_WEST);
+	return (TEX_EAST);
 }
 
-int
-	parse_config(t_config *config, char const *conf_path)
+/*
+** Trata uma linha "NO/SO/WE/EA ./caminho_da_textura", guardando o
+** caminho em config->tex_path no slot correto.
+*/
+int	parse_texture(t_config *config, int key, char const *line)
 {
-	int			c_fd;
-	char		*line;
-	int			r;
-	t_str		*map_buffer;
+	char	*path;
+	int		index;
 
-	if (!ft_endwith(conf_path, ".cub"))
-		return (0);
-	if ((c_fd = open(conf_path, O_RDONLY)) < 0)
-		return (0);
-	map_buffer = NULL;
-	r = 1;
-	while (get_next_line(c_fd, &line))
+	index = texture_index(key);
+	if (config->tex_path[index])
 	{
-		r = (r && parse_line(config, line, &map_buffer));
-		free(line);
+		free(config->tex_path[index]);
+		config->tex_path[index] = NULL;
 	}
-	if (r && ft_strlen(line) > 0)
-		r = !!str_add_back(&map_buffer, ft_strdup(line));
-	free(line);
-	close(c_fd);
-	if (!r || !parse_map(config, map_buffer))
-		return (str_clear(&map_buffer));
-	str_clear(&map_buffer);
+	path = path_from_line(2, line);
+	if (!path)
+		return (0);
+	config->tex_path[index] = path;
 	return (1);
 }

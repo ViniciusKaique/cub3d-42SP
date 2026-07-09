@@ -1,0 +1,9 @@
+cub3D
+*.o
+mlx/obj/
+mlx/libmlx.a
+mlx/libmlx_*.a
+mlx/Makefile.gen
+mlx/test/*.o
+mlx/test/mlx-test
+mlx/test/Makefile.gen

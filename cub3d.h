@@ -1,57 +1,297 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   cub3d.h                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: vinpache <vinpache@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/07/09 15:44:58 by vinpache          #+#    #+#             */
+/*   Updated: 2026/07/09 15:44:58 by vinpache         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #ifndef CUB3D_H
 # define CUB3D_H
 
-# include "engine/engine.h"
-# include "config/config.h"
-# include "utils/utils.h"
+# include <stdlib.h>
+# include <unistd.h>
+# include <fcntl.h>
+# include <math.h>
+# include <X11/keysym.h>
+# include "mlx/mlx.h"
 
-# define LEFT_CLICK 	1
-# define RIGHT_CLICK 	2
-# define MIDDLE_CLICK	3
-# define SCROLL_UP		4
-# define SCROLL_DOWN	5
+// ---------------------------------------------------------------------
+// Teclas exigidas pelo subject: W/A/S/D movem o jogador pelo labirinto,
+// e as setas esquerda/direita giram a câmera para os lados. A miniLibX
+// Linux entrega o "keysym" X11 (XK_*) no keycode do key_press/key_release.
+// ---------------------------------------------------------------------
+# define KEY_W		XK_w
+# define KEY_A		XK_a
+# define KEY_S		XK_s
+# define KEY_D		XK_d
+# define KEY_LEFT	XK_Left
+# define KEY_RIGHT	XK_Right
+# define KEY_ESC	XK_Escape
 
-# define KEY_1			18
-# define KEY_2			19
-# define KEY_3			20
-# define KEY_4			21
-# define KEY_Q			12
-# define KEY_W			13
-# define KEY_E			14
-# define KEY_R			15
-# define KEY_A			0
-# define KEY_S			1
-# define KEY_D			2
-# define KEY_I			34
-# define KEY_O			31
-# define KEY_P			35
-# define KEY_J			38
-# define KEY_K			40
-# define KEY_L			37
-# define KEY_LEFT		123
-# define KEY_RIGHT		124
-# define KEY_FORWARD 	126
-# define KEY_BACKWARD	125
+// Números de evento X11 que a miniLibX repassa para mlx_hook()
+# define X_EVENT_KEY_PRESS		2
+# define X_EVENT_KEY_RELEASE	3
+# define X_EVENT_EXIT			17
 
-# define KEY_TAB	48
-# define KEY_MAJ	257
-# define KEY_ESC	53
-# define KEY_TAB	48
+// Tamanho do pedaço lido do disco a cada read() do get_next_line
+# define BUFFER_SIZE 128
 
-int				exit_error(t_game *game, char const *str);
+// Caracteres válidos para a posição inicial do jogador (spawn) e para
+// o conteúdo do mapa em geral (o subject exige exatamente esses 6)
+# define DIRECTIONS "NSEW"
+# define VALID_MAP_CHARACTERS " 01NSEW"
 
-void			init_game(t_game *game);
+// Identificadores de cada elemento do arquivo .cub. C_MAP é o valor
+// "coringa" devolvido para qualquer linha que não seja NO/SO/WE/EA/F/C
+// (ou seja, uma linha do próprio mapa). C_LAST é o tamanho do array
+// config->set (precisa de um slot a mais para o próprio C_MAP).
+# define C_NO		0
+# define C_SO		1
+# define C_WE		2
+# define C_EA		3
+# define C_F		4
+# define C_C		5
+# define C_MAP		6
+# define C_LAST		7
 
-int				finish_init(t_game *game);
+// 4 texturas de parede (Norte/Sul/Oeste/Leste, exigidas pelo subject).
+// O chão e o teto só têm cor sólida (TEX_FLOOR/TEX_SKY), por isso não
+// entram na contagem TEXTURES nem têm um t_tex próprio.
+# define TEXTURES	4
+# define TEX_NORTH	0
+# define TEX_SOUTH	1
+# define TEX_WEST	2
+# define TEX_EAST	3
+# define TEX_SKY	4
+# define TEX_FLOOR	5
+# define N_COLORS	6
 
-int				exit_game(t_game *game, int code);
+// Proporção largura/altura "ideal" (16:9), usada para ajustar o FOV
+// quando a janela tem uma proporção diferente
+# define BEST_RATIO	1.7777777778
 
-int				exit_hook(t_game *game);
+// ---------------------------------------------------------------------
+// Estruturas de dados usadas no projeto inteiro
+// ---------------------------------------------------------------------
 
-int				key_press(int keycode, t_game *game);
+// Um ponto/vetor 2D genérico. Usado tanto para posições/direções da câmera
+// quanto para coordenadas de pixel na tela ou na textura.
+typedef struct s_pos
+{
+	double	x;
+	double	y;
+}				t_pos;
 
-int				key_release(int keycode, t_game *game);
+// Lista encadeada simples de strings, usada para juntar as linhas do
+// arquivo .cub (get_next_line devolve uma linha por vez) e para separar
+// uma linha em pedaços (ft_split), por exemplo "220,100,0" -> "220" "100" "0"
+typedef struct s_str
+{
+	char			*content;
+	struct s_str	*next;
+}				t_str;
 
-int				main_loop(t_game *game);
+// Configuração lida do arquivo .cub: tamanho de janela pedido, caminhos
+// das texturas, cores, e o mapa em si (já convertido para um array de int).
+typedef struct s_config
+{
+	int			requested_height;
+	int			requested_width;
+	int			*map;
+	int			rows;
+	int			columns;
+	double		rotate_speed;
+	double		move_speed;
+	char		*tex_path[TEXTURES];
+	unsigned	c[N_COLORS];
+	int			set[C_LAST];
+	double		fov;
+}				t_config;
+
+// Uma textura de parede carregada de um arquivo .xpm
+typedef struct s_tex
+{
+	char	*path;
+	void	*tex;
+	void	*ptr;
+	int		width;
+	int		height;
+	int		bpp;
+	int		size_line;
+	int		endian;
+}				t_tex;
+
+// Imagem da miniLibX usada como "tela" (buffer de pixels da janela)
+typedef struct s_image
+{
+	void	*img;
+	void	*ptr;
+	int		bpp;
+	int		size_line;
+	int		endian;
+}				t_image;
+
+typedef struct s_window
+{
+	void		*ptr;
+	void		*win;
+	t_image		screen;
+	t_pos		size;
+	t_pos		half;
+	double		ratio;
+}				t_window;
+
+typedef struct s_camera
+{
+	t_pos	pos;
+	t_pos	dir;
+	t_pos	x_dir;
+	t_pos	plane;
+}				t_camera;
+
+// Resultado de um raio lançado pelo algoritmo DDA: onde ele bateu,
+// a que distância, em que direção da parede, etc.
+typedef struct s_raysult
+{
+	int			column;
+	double		distance;
+	int			direction;
+	int			side;
+	int			height;
+	t_pos		ray_pos;
+	t_pos		ray_dir;
+	t_pos		map_pos;
+	t_pos		side_dist;
+	t_pos		delta_dist;
+	t_pos		step;
+	double		wall_x;
+}				t_raysult;
+
+typedef struct s_game
+{
+	t_config	config;
+	t_window	window;
+	t_camera	camera;
+	t_tex		tex[TEXTURES];
+	t_pos		move;
+	t_pos		x_move;
+	t_pos		rotate;
+	double		camera_x[1920];
+	double		cos[2];
+	double		sin[2];
+}				t_game;
+
+// get_next_line precisa lembrar, entre uma chamada e outra, o que já foi
+// lido de CADA arquivo aberto (pode haver várias chamadas com fds
+// diferentes intercaladas). t_fd guarda, por descritor de arquivo, a
+// lista de pedaços ainda não devolvidos como linha.
+typedef struct s_fd
+{
+	int				fd;
+	t_str			*str;
+	struct s_fd		*next;
+}				t_fd;
+
+// ---------------------------------------------------------------------
+// Protótipos: só das funções chamadas de FORA do arquivo onde nascem
+// (as auxiliares internas de cada arquivo são "static" e não aparecem aqui)
+// ---------------------------------------------------------------------
+
+// utils/utils_str.c
+int		ft_strlen(char const *str);
+int		ft_in_set(char c, char const *set);
+int		ft_endwith(char const *str, char const *end);
+char	*ft_substr(char const *s, int start, int len);
+
+// utils/utils_list.c
+char	*ft_strdup(char const *s1);
+int		ft_atoi(char const *str);
+t_str	*ft_split(char const *org, char sep);
+int		str_length(t_str *str);
+t_str	*str_add_back(t_str **str, char *content);
+
+// utils/utils_pos.c
+t_str	*str_last(t_str *str);
+int		str_clear(t_str **list);
+void	set_pos(t_pos *pos, double x, double y);
+void	copy_pos(t_pos *pos, t_pos *org);
+
+// gnl/gnl_utils.c
+t_fd	*find_fd(t_fd **list, int fd, int *new);
+int		find_nl(t_str *str, char *sim_str);
+int		read_file(t_str **str, char *buffer, int fd);
+int		read_file_until_nl(t_str **str, int fd);
+int		malloc_next_line(t_str **str, char **line);
+
+// gnl/get_next_line.c
+int		get_next_line(int fd, char **line);
+
+// config/config.c
+void	init_config(t_config *config);
+int		clear_config(t_config *config);
+int		parse_texture(t_config *config, int key, char const *line);
+
+// config/parse.c
+int		parse_line(t_config *config, char const *line, t_str **map_buffer);
+
+// config/map_check.c
+int		check_top_bottom_borders(t_str *map_buffer);
+int		check_left_right_borders(t_str *map_buffer);
+int		check_valid(t_config *config, t_str *map_buffer);
+int		copy_map(t_config *config, t_str *map_buffer, int *map);
+
+// config/map.c
+int		map_at(t_pos pos, t_config *config);
+int		in_map(t_pos pos, t_config *config);
+int		parse_config(t_config *config, char const *conf_path);
+
+// engine/window.c
+int		init_window(t_window *window, t_config *config);
+int		clear_window(t_window *window);
+void	update_window(t_game *game);
+
+// engine/camera.c
+void	find_start_pos(t_config *config, t_camera *camera);
+void	find_start_angle(t_config *config, t_camera *camera);
+int		move_camera(t_game *game, int direction);
+int		move_perp_camera(t_game *game, int direction);
+int		rotate_camera(t_game *game, int dir);
+
+// engine/draw.c
+int		get_tex_color(t_tex *tex, t_pos *pos);
+void	draw_pixel(t_window *w, t_pos *pos, int color);
+int		draw_vertical_line(t_window *window, t_pos *start,
+			int length, int color);
+int		draw_rectangle(t_window *window, t_pos *p1, t_pos *p2, int color);
+
+// engine/raycast.c
+int		wall_direction(t_raysult *ray);
+void	init_ray(t_raysult *r, t_camera *c, int column, double camera_x);
+double	ray_distance(t_game *game, t_raysult *ray);
+void	init_draw_wall(t_tex *tex, t_raysult *ray, t_pos *p_tex);
+
+// engine/dda.c
+void	ray_cast(t_game *game, t_raysult *ray, int column);
+
+// engine/render.c
+void	update_screen(t_game *game);
+int		load_textures(t_game *game);
+
+// engine/texture.c
+double	ft_max(double a, double b);
+void	clear_textures(t_game *game);
+void	make_tables(t_game *game);
+
+// game.c
+int		exit_game(t_game *game, int code);
+int		exit_error(t_game *game, char const *str);
+void	init_game(t_game *game);
+int		finish_init(t_game *game);
+int		exit_hook(t_game *game);
 
 #endif
