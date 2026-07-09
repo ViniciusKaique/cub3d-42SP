@@ -12,10 +12,11 @@
 
 SRCS			=	main.c game.c \
 					utils/utils_str.c utils/utils_list.c utils/utils_pos.c \
-					gnl/gnl_utils.c gnl/get_next_line.c \
+					gnl/gnl_utils.c gnl/get_next_line.c gnl/gnl_eof.c \
 					config/config.c config/parse.c config/map_check.c config/map.c \
 					engine/window.c engine/camera.c engine/draw.c \
-					engine/raycast.c engine/dda.c engine/render.c engine/texture.c
+					engine/raycast.c engine/dda.c engine/draw_wall.c \
+					engine/render.c engine/texture.c
 OBJS			= $(SRCS:.c=.o)
 
 CC				= cc

@@ -83,38 +83,28 @@ int
 
 /*
 ** Lê até BUFFER_SIZE bytes de 'fd' e, se algo foi lido, guarda uma cópia
-** no final da lista 'str' (um novo pedaço por leitura).
-** Retorna: 1 se leu algo, 0 se chegou ao fim do arquivo, -1 se read() falhou
-** ou -2 se a alocação de memória falhou.
+** no final da lista 'str' (um novo pedaço por leitura, via str_add_back).
+** Retorna: 1 se leu algo, 0 se chegou ao fim do arquivo, -1 se read()
+** falhou, ou -2 se a alocação de memória falhou.
 */
 int
 	read_file(t_str **str, char *buffer, int fd)
 {
 	int		r;
-	t_str	*new;
-	t_str	*first;
+	char	*content;
 
 	r = read(fd, buffer, BUFFER_SIZE);
-	if (r > 0)
+	if (r <= 0)
 	{
-		buffer[r] = 0;
-		new = (t_str *)malloc(sizeof(*new));
-		if (!new || !(new->content = ft_strdup(buffer)))
-			return (-2);
-		new->next = NULL;
-		if (!*str)
-			*str = new;
-		else
-		{
-			first = *str;
-			while ((*str)->next)
-				(*str) = (*str)->next;
-			(*str)->next = new;
-			*str = first;
-		}
-		return (1);
+		if (r < 0)
+			return (-1);
+		return (0);
 	}
-	return ((r < 0) ? -1 : 0);
+	buffer[r] = 0;
+	content = ft_strdup(buffer);
+	if (!str_add_back(str, content))
+		return (-2);
+	return (1);
 }
 
 /*
@@ -131,10 +121,13 @@ int
 	buffer = (char *)malloc(sizeof(*buffer) * (BUFFER_SIZE + 1));
 	if (!buffer)
 		return (-1);
-	r = 1;
-	while ((r = read_file(str, buffer, fd)) > 0)
+	r = read_file(str, buffer, fd);
+	while (r > 0)
+	{
 		if (find_nl(NULL, buffer))
 			break ;
+		r = read_file(str, buffer, fd);
+	}
 	free(buffer);
 	if (r < 0)
 		return (-2);

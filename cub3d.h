@@ -17,21 +17,22 @@
 # include <unistd.h>
 # include <fcntl.h>
 # include <math.h>
-# include <X11/keysym.h>
 # include "mlx/mlx.h"
 
 // ---------------------------------------------------------------------
 // Teclas exigidas pelo subject: W/A/S/D movem o jogador pelo labirinto,
 // e as setas esquerda/direita giram a câmera para os lados. A miniLibX
-// Linux entrega o "keysym" X11 (XK_*) no keycode do key_press/key_release.
+// Linux entrega o "keysym" X11 (de <X11/keysymdef.h>) no keycode do
+// key_press/key_release; os valores abaixo são XK_w, XK_a, XK_s, XK_d,
+// XK_Left, XK_Right e XK_Escape.
 // ---------------------------------------------------------------------
-# define KEY_W		XK_w
-# define KEY_A		XK_a
-# define KEY_S		XK_s
-# define KEY_D		XK_d
-# define KEY_LEFT	XK_Left
-# define KEY_RIGHT	XK_Right
-# define KEY_ESC	XK_Escape
+# define KEY_W		0x0077
+# define KEY_A		0x0061
+# define KEY_S		0x0073
+# define KEY_D		0x0064
+# define KEY_LEFT	0xff51
+# define KEY_RIGHT	0xff53
+# define KEY_ESC	0xff1b
 
 // Números de evento X11 que a miniLibX repassa para mlx_hook()
 # define X_EVENT_KEY_PRESS		2
@@ -212,10 +213,10 @@ char	*ft_substr(char const *s, int start, int len);
 char	*ft_strdup(char const *s1);
 int		ft_atoi(char const *str);
 t_str	*ft_split(char const *org, char sep);
-int		str_length(t_str *str);
 t_str	*str_add_back(t_str **str, char *content);
 
 // utils/utils_pos.c
+int		str_length(t_str *str);
 t_str	*str_last(t_str *str);
 int		str_clear(t_str **list);
 void	set_pos(t_pos *pos, double x, double y);
@@ -229,7 +230,11 @@ int		read_file_until_nl(t_str **str, int fd);
 int		malloc_next_line(t_str **str, char **line);
 
 // gnl/get_next_line.c
+int		free_all(t_fd **list, int fd, char *buf);
 int		get_next_line(int fd, char **line);
+
+// gnl/gnl_eof.c
+int		read_ahead(t_str **str, int fd, t_fd **list);
 
 // config/config.c
 void	init_config(t_config *config);
@@ -277,6 +282,9 @@ void	init_draw_wall(t_tex *tex, t_raysult *ray, t_pos *p_tex);
 
 // engine/dda.c
 void	ray_cast(t_game *game, t_raysult *ray, int column);
+
+// engine/draw_wall.c
+void	draw_wall(t_game *g, t_raysult *r);
 
 // engine/render.c
 void	update_screen(t_game *game);
