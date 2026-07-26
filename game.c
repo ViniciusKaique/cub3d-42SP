@@ -38,8 +38,12 @@ int
 int
 	exit_error(t_game *game, char const *str)
 {
+	int	written;
+
+	written = 0;
 	if (str)
-		write(STDOUT_FILENO, str, ft_strlen(str));
+		written = write(STDERR_FILENO, str, ft_strlen(str));
+	(void)written;
 	exit_game(game, EXIT_FAILURE);
 	return (EXIT_FAILURE);
 }
@@ -62,6 +66,7 @@ void
 	set_pos(&game->move, 0, 0);
 	set_pos(&game->x_move, 0, 0);
 	set_pos(&game->rotate, 0, 0);
+	game->redraw = 1;
 	i = 0;
 	while (i < TEXTURES)
 		game->tex[i++].tex = NULL;
