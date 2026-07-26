@@ -17,6 +17,10 @@
 ** tamanho de janela padrão, nenhuma textura carregada, cores de parede
 ** "de reserva" (usadas se uma textura não carregar), e nenhum elemento
 ** do .cub marcado como já lido (config->set).
+**
+** move_speed está em CÉLULAS POR SEGUNDO e rotate_speed em RADIANOS POR
+** SEGUNDO (2 rad/s ≈ 115°/s): as duas são multiplicadas pelo delta time
+** do frame, então não dependem da velocidade da máquina.
 */
 void	init_config(t_config *config)
 {
@@ -36,8 +40,8 @@ void	init_config(t_config *config)
 	config->map = NULL;
 	config->rows = 0;
 	config->columns = 0;
-	config->rotate_speed = .11;
-	config->move_speed = .11;
+	config->rotate_speed = 2.;
+	config->move_speed = 3.;
 	config->fov = .66;
 	i = 0;
 	while (i < C_LAST)

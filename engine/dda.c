@@ -38,8 +38,9 @@ static int
 
 /*
 ** Algoritmo DDA (Digital Differential Analysis): avança célula por
-** célula no mapa (step_ray) até atingir uma parede ('1') ou sair dos
-** limites do mapa. No fim, calcula a distância e a direção da parede.
+** célula no mapa (step_ray) até atingir algo que não seja pisável
+** (parede '1' ou o vazio dos mapas irregulares) ou sair dos limites do
+** mapa. No fim, calcula a distância e a direção da parede.
 */
 void
 	ray_cast(t_game *game, t_raysult *ray, int column)
@@ -60,7 +61,7 @@ void
 				ray->map_pos.y -= ray->step.y;
 			hit = 1;
 		}
-		else if (map_at(ray->map_pos, &game->config) == '1')
+		else if (!ft_in_set(map_at(ray->map_pos, &game->config), WALKABLE))
 			hit = 1;
 	}
 	ray->distance = ray_distance(game, ray);

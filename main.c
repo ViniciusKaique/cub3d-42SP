@@ -66,29 +66,51 @@ static int
 }
 
 /*
-** Loop principal do jogo, chamado pela miniLibX a cada frame. 'update'
-** começa em 1 (static) para garantir que o primeiro frame seja
-** desenhado mesmo antes de qualquer tecla ser pressionada. Move e/ou
+** Callback do evento Expose, que o servidor X manda sempre que uma parte
+** da janela precisa ser redesenhada: ao destapar a janela, ao restaurar
+** depois de minimizar, ou quando ela volta para dentro da tela. Só marca
+** game->redraw, e o main_loop desenha o frame na iteração seguinte --
+** é isso que mantém o conteúdo da janela consistente sem precisar
+** redesenhar 500 vezes por segundo à toa.
+*/
+static int
+	expose_hook(t_game *game)
+{
+	game->redraw = 1;
+	return (0);
+}
+
+/*
+** Loop principal do jogo, chamado pela miniLibX a cada frame. Move e/ou
 ** gira a câmera conforme as flags ligadas por key_press(), usando o
 ** próprio valor de move.y/x_move.y/rotate.y como direção (0 ou 1,
-** já que só um lado de cada par fica ativo por vez), e só redesenha
-** a tela quando algo de fato mudou.
+** já que só um lado de cada par fica ativo por vez).
+**
+** game->redraw começa em 1 (init_game) para o primeiro frame sair antes
+** de qualquer tecla, e volta a 0 depois de desenhar: assim o raycasting
+** (o trabalho caro, uma coluna por pixel de largura) só roda quando a
+** câmera mexeu ou quando chegou um Expose, em vez de rodar em todo
+** frame com o jogador parado.
+**
+** game->delta guarda a duração do frame anterior; move_camera e
+** rotate_camera multiplicam a velocidade por ela para que o jogador ande
+** na mesma velocidade em qualquer máquina.
 */
 static int
 	main_loop(t_game *game)
 {
-	static int	update = 1;
-
+	game->delta = frame_delta();
 	if (game->move.x || game->move.y)
-		update = move_camera(game, (int)game->move.y);
+		game->redraw = move_camera(game, (int)game->move.y);
 	if (game->x_move.x || game->x_move.y)
-		update = move_perp_camera(game, (int)game->x_move.y);
+		game->redraw = move_perp_camera(game, (int)game->x_move.y);
 	if (game->rotate.x || game->rotate.y)
-		update = rotate_camera(game, (int)game->rotate.y);
-	if (update)
+		game->redraw = rotate_camera(game, (int)game->rotate.y);
+	if (game->redraw)
 	{
 		update_screen(game);
 		update_window(game);
+		game->redraw = 0;
 	}
 	return (0);
 }
@@ -113,9 +135,14 @@ int
 		return (exit_error(&game, "Error\ninvalid map.\n"));
 	if (!finish_init(&game))
 		return (EXIT_FAILURE);
-	mlx_hook(game.window.win, X_EVENT_KEY_PRESS, 0, &key_press, &game);
-	mlx_hook(game.window.win, X_EVENT_KEY_RELEASE, 0, &key_release, &game);
-	mlx_hook(game.window.win, X_EVENT_EXIT, 0, &exit_hook, &game);
+	mlx_hook(game.window.win, X_EVENT_KEY_PRESS,
+		MASK_KEY_PRESS, &key_press, &game);
+	mlx_hook(game.window.win, X_EVENT_KEY_RELEASE,
+		MASK_KEY_RELEASE, &key_release, &game);
+	mlx_hook(game.window.win, X_EVENT_EXPOSE,
+		MASK_EXPOSURE, &expose_hook, &game);
+	mlx_hook(game.window.win, X_EVENT_EXIT,
+		MASK_STRUCTURE, &exit_hook, &game);
 	mlx_loop_hook(game.window.ptr, &main_loop, &game);
 	mlx_loop(game.window.ptr);
 	return (EXIT_SUCCESS);

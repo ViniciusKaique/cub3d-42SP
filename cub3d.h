@@ -17,6 +17,7 @@
 # include <unistd.h>
 # include <fcntl.h>
 # include <math.h>
+# include <sys/time.h>
 # include "mlx/mlx.h"
 
 // ---------------------------------------------------------------------
@@ -37,7 +38,21 @@
 // Números de evento X11 que a miniLibX repassa para mlx_hook()
 # define X_EVENT_KEY_PRESS		2
 # define X_EVENT_KEY_RELEASE	3
+# define X_EVENT_EXPOSE			12
 # define X_EVENT_EXIT			17
+
+// Máscaras de evento X11 (de <X11/X.h>). São OBRIGATÓRIAS no 3º
+// argumento de mlx_hook(): ao entrar em mlx_loop(), a miniLibX chama
+// mlx_int_set_win_event_mask(), que SOBRESCREVE a máscara da janela com
+// o OR das máscaras registradas nos hooks. Passar 0 aqui apaga a máscara
+// que mlx_new_window() havia definido e o servidor X para de entregar os
+// eventos de teclado -- ou seja, os controles morrem silenciosamente.
+// (valores de KeyPressMask, KeyReleaseMask, ExposureMask e
+// StructureNotifyMask, que são 1<<0, 1<<1, 1<<15 e 1<<17)
+# define MASK_KEY_PRESS			0x00001
+# define MASK_KEY_RELEASE		0x00002
+# define MASK_EXPOSURE			0x08000
+# define MASK_STRUCTURE			0x20000
 
 // Tamanho do pedaço lido do disco a cada read() do get_next_line
 # define BUFFER_SIZE 128
@@ -46,6 +61,11 @@
 // o conteúdo do mapa em geral (o subject exige exatamente esses 6)
 # define DIRECTIONS "NSEW"
 # define VALID_MAP_CHARACTERS " 01NSEW"
+
+// Células por onde o jogador pode andar. Tudo que não está aqui ('1' e
+// o espaço de preenchimento das linhas curtas) bloqueia o movimento e
+// interrompe o raio no DDA.
+# define WALKABLE "0NSEW"
 
 // Identificadores de cada elemento do arquivo .cub. C_MAP é o valor
 // "coringa" devolvido para qualquer linha que não seja NO/SO/WE/EA/F/C
@@ -75,6 +95,13 @@
 // Proporção largura/altura "ideal" (16:9), usada para ajustar o FOV
 // quando a janela tem uma proporção diferente
 # define BEST_RATIO	1.7777777778
+
+// Teto para o delta time (em segundos) de um frame. Sem esse limite, uma
+// pausa longa (janela minimizada, processo suspenso) geraria um delta
+// enorme e o jogador daria um salto grande o suficiente para ATRAVESSAR
+// uma parede, já que a colisão só olha a célula de destino. Com 0.1s e
+// MOVE_SPEED de 3 células/s, o passo máximo é 0.3 célula.
+# define MAX_DELTA	0.1
 
 // ---------------------------------------------------------------------
 // Estruturas de dados usadas no projeto inteiro
@@ -182,9 +209,9 @@ typedef struct s_game
 	t_pos		move;
 	t_pos		x_move;
 	t_pos		rotate;
+	int			redraw;
+	double		delta;
 	double		camera_x[1920];
-	double		cos[2];
-	double		sin[2];
 }				t_game;
 
 // get_next_line precisa lembrar, entre uma chamada e outra, o que já foi
@@ -245,10 +272,10 @@ int		parse_texture(t_config *config, int key, char const *line);
 int		parse_line(t_config *config, char const *line, t_str **map_buffer);
 
 // config/map_check.c
-int		check_top_bottom_borders(t_str *map_buffer);
-int		check_left_right_borders(t_str *map_buffer);
-int		check_valid(t_config *config, t_str *map_buffer);
+int		map_width(t_str *map_buffer);
+int		check_valid(t_str *map_buffer);
 int		copy_map(t_config *config, t_str *map_buffer, int *map);
+int		check_closed(t_config *config, int *map);
 
 // config/map.c
 int		map_at(t_pos pos, t_config *config);
@@ -289,6 +316,9 @@ void	draw_wall(t_game *g, t_raysult *r);
 // engine/render.c
 void	update_screen(t_game *game);
 int		load_textures(t_game *game);
+
+// engine/timing.c
+double	frame_delta(void);
 
 // engine/texture.c
 double	ft_max(double a, double b);

@@ -74,8 +74,9 @@ void
 /*
 ** Move a câmera para frente (direction == 0) ou para trás (direction == 1)
 ** na direção que ela está olhando (c->dir). Move X e Y em separado, e só
-** aplica cada um se a célula de destino existir e não for parede ('1'),
-** permitindo "deslizar" ao longo de uma parede em vez de travar de vez.
+** aplica cada um se a célula de destino existir e for pisável (WALKABLE:
+** nem parede '1', nem o espaço vazio fora do labirinto), permitindo
+** "deslizar" ao longo de uma parede em vez de travar de vez.
 */
 int
 	move_camera(t_game *game, int direction)
@@ -85,16 +86,18 @@ int
 	double		speed;
 
 	c = &game->camera;
-	speed = game->config.move_speed;
+	speed = game->config.move_speed * game->delta;
 	if (direction)
 		speed = -speed;
 	copy_pos(&n_pos, &c->pos);
 	n_pos.x += c->dir.x * speed;
-	if (in_map(n_pos, &game->config) && map_at(n_pos, &game->config) != '1')
+	if (in_map(n_pos, &game->config)
+		&& ft_in_set(map_at(n_pos, &game->config), WALKABLE))
 		copy_pos(&c->pos, &n_pos);
 	copy_pos(&n_pos, &c->pos);
 	n_pos.y += c->dir.y * speed;
-	if (in_map(n_pos, &game->config) && map_at(n_pos, &game->config) != '1')
+	if (in_map(n_pos, &game->config)
+		&& ft_in_set(map_at(n_pos, &game->config), WALKABLE))
 		copy_pos(&c->pos, &n_pos);
 	return (1);
 }
@@ -114,40 +117,50 @@ int
 	double		speed;
 
 	c = &game->camera;
-	speed = game->config.move_speed;
+	speed = game->config.move_speed * game->delta;
 	if (direction)
 		speed = -speed;
 	copy_pos(&n_pos, &c->pos);
 	n_pos.x += c->x_dir.x * speed + 0.00001;
-	if (in_map(n_pos, &game->config) && map_at(n_pos, &game->config) != '1')
+	if (in_map(n_pos, &game->config)
+		&& ft_in_set(map_at(n_pos, &game->config), WALKABLE))
 		copy_pos(&c->pos, &n_pos);
 	copy_pos(&n_pos, &c->pos);
 	n_pos.y += c->x_dir.y * speed + 0.00001;
-	if (in_map(n_pos, &game->config) && map_at(n_pos, &game->config) != '1')
+	if (in_map(n_pos, &game->config)
+		&& ft_in_set(map_at(n_pos, &game->config), WALKABLE))
 		copy_pos(&c->pos, &n_pos);
 	return (1);
 }
 
 /*
-** Gira os três vetores da câmera (direção, plano e direção lateral)
-** usando uma rotação 2D pré-calculada (game->cos/game->sin, ver
-** make_tables): dir==0 gira para a esquerda, dir==1 para a direita.
+** Gira os três vetores da câmera (direção, plano e direção lateral) pelo
+** ângulo rotate_speed * delta, aplicando a matriz de rotação 2D em cada
+** um. dir==0 gira para a esquerda, dir==1 para a direita -- e como
+** cos(-a) == cos(a) e sin(-a) == -sin(a), basta inverter o seno para
+** trocar o sentido.
 */
 int
 	rotate_camera(t_game *game, int dir)
 {
 	t_camera	*c;
 	t_pos		old;
+	double		cs;
+	double		sn;
 
 	c = &game->camera;
+	cs = cos(game->config.rotate_speed * game->delta);
+	sn = sin(game->config.rotate_speed * game->delta);
+	if (!dir)
+		sn = -sn;
 	copy_pos(&old, &c->dir);
-	c->dir.x = (c->dir.x * game->cos[dir]) - (c->dir.y * game->sin[dir]);
-	c->dir.y = (old.x * game->sin[dir]) + (c->dir.y * game->cos[dir]);
+	c->dir.x = (c->dir.x * cs) - (c->dir.y * sn);
+	c->dir.y = (old.x * sn) + (c->dir.y * cs);
 	copy_pos(&old, &c->plane);
-	c->plane.x = (c->plane.x * game->cos[dir]) - (c->plane.y * game->sin[dir]);
-	c->plane.y = (old.x * game->sin[dir]) + (c->plane.y * game->cos[dir]);
+	c->plane.x = (c->plane.x * cs) - (c->plane.y * sn);
+	c->plane.y = (old.x * sn) + (c->plane.y * cs);
 	copy_pos(&old, &c->x_dir);
-	c->x_dir.x = (c->x_dir.x * game->cos[dir]) - (c->x_dir.y * game->sin[dir]);
-	c->x_dir.y = (old.x * game->sin[dir]) + (c->x_dir.y * game->cos[dir]);
+	c->x_dir.x = (c->x_dir.x * cs) - (c->x_dir.y * sn);
+	c->x_dir.y = (old.x * sn) + (c->x_dir.y * cs);
 	return (1);
 }

@@ -74,15 +74,16 @@ static int
 	int	*map;
 
 	map = NULL;
-	config->columns = check_top_bottom_borders(map_buffer);
-	config->rows = check_left_right_borders(map_buffer);
+	config->columns = map_width(map_buffer);
+	config->rows = str_length(map_buffer);
 	if (config->columns <= 2 || config->rows <= 2
-		|| !check_valid(config, map_buffer))
+		|| !check_valid(map_buffer))
 		return (0);
 	map = (int *)malloc(sizeof(*map) * (config->rows * config->columns));
 	if (!map)
 		return (0);
-	if (copy_map(config, map_buffer, map) != 1)
+	if (copy_map(config, map_buffer, map) != 1
+		|| !check_closed(config, map))
 	{
 		free(map);
 		return (0);

@@ -63,25 +63,14 @@ static void
 }
 
 /*
-** Pré-calcula o seno/cosseno do ângulo de rotação da câmera, nos dois
-** sentidos (esquerda/direita), para não repetir essas contas a cada
-** tecla de rotação pressionada.
-*/
-static void
-	calculate_cos_sin(double rotate_speed, double *cos_r, double *sin_r)
-{
-	cos_r[0] = cos(-rotate_speed);
-	cos_r[1] = cos(rotate_speed);
-	sin_r[0] = sin(-rotate_speed);
-	sin_r[1] = sin(rotate_speed);
-}
-
-/*
-** Monta as tabelas de pré-cálculo usadas pelo raycasting e pela rotação.
+** Monta as tabelas de pré-cálculo usadas pelo raycasting. O seno/cosseno
+** da rotação não é pré-calculado aqui: como o ângulo agora depende do
+** delta time do frame (ver rotate_camera), ele muda a cada frame e é
+** calculado na hora -- duas chamadas de cos/sin por frame, contra uma
+** por coluna de pixel no raycasting, então não pesa.
 */
 void
 	make_tables(t_game *game)
 {
 	calculate_camera_x(game->window.size.x, game->camera_x);
-	calculate_cos_sin(game->config.rotate_speed, game->cos, game->sin);
 }
