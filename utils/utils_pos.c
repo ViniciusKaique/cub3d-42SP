@@ -12,9 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Conta quantos elementos (nós) existem na lista encadeada 'str'.
-*/
 int
 	str_length(t_str *str)
 {
@@ -29,9 +26,6 @@ int
 	return (i);
 }
 
-/*
-** Devolve o último nó da lista 'str' (ou NULL se a lista estiver vazia).
-*/
 t_str
 	*str_last(t_str *str)
 {
@@ -42,11 +36,6 @@ t_str
 	return (str);
 }
 
-/*
-** Libera todos os nós da lista 'list' (e o conteúdo de cada um),
-** e zera o ponteiro da lista. Sempre retorna 0, para poder ser
-** encadeado em expressões de retorno tipo "return (str_clear(&x));".
-*/
 int
 	str_clear(t_str **list)
 {
@@ -62,9 +51,6 @@ int
 	return (0);
 }
 
-/*
-** Atribui x e y a um t_pos.
-*/
 void
 	set_pos(t_pos *pos, double x, double y)
 {
@@ -72,9 +58,6 @@ void
 	pos->y = y;
 }
 
-/*
-** Copia as coordenadas de 'org' para 'pos'.
-*/
 void
 	copy_pos(t_pos *pos, t_pos *org)
 {

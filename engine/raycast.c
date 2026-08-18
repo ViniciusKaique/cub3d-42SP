@@ -12,11 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Descobre qual das 4 texturas de parede usar: o lado atingido pelo
-** raio (side) diz se a colisão foi num eixo Norte/Sul ou Leste/Oeste,
-** e o sinal da direção do raio diz de qual dos dois lados.
-*/
 int
 	wall_direction(t_raysult *ray)
 {
@@ -31,12 +26,6 @@ int
 	return (TEX_EAST);
 }
 
-/*
-** Prepara o raio para o algoritmo DDA: posição inicial na grade do mapa,
-** direção do raio (câmera + coluna atual do plano de projeção), distância
-** delta (o quanto o raio percorre para cruzar uma célula inteira em X ou
-** em Y) e o "passo" (step) e distância até a primeira borda de célula.
-*/
 void
 	init_ray(t_raysult *r, t_camera *c, int column, double camera_x)
 {
@@ -66,11 +55,6 @@ void
 		r->side_dist.y = (r->map_pos.y + 1. - r->ray_pos.y) * r->delta_dist.y;
 }
 
-/*
-** Calcula a distância PERPENDICULAR (não a euclidiana) do jogador até a
-** parede atingida. É essa distância perpendicular que evita o efeito
-** "olho de peixe" (paredes curvadas nas bordas da tela).
-*/
 double
 	ray_distance(t_game *game, t_raysult *ray)
 {
@@ -85,11 +69,6 @@ double
 	return (fabs(pos / ray->ray_dir.x));
 }
 
-/*
-** Calcula em que ponto X da textura (0 até tex->width) a parede foi
-** atingida, e corrige o espelhamento conforme o lado de onde se olha,
-** para a textura não aparecer invertida.
-*/
 void
 	init_draw_wall(t_tex *tex, t_raysult *ray, t_pos *p_tex)
 {

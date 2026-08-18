@@ -12,11 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Preenche o teto (acima da parede) e o chão (abaixo da parede) da
-** coluna atual com as cores sólidas configuradas em F/C. A altura da
-** parede (ray->height) já diz onde o teto termina e o chão começa.
-*/
 static void
 	draw_sky_floor(t_game *game, t_raysult *ray)
 {
@@ -33,11 +28,6 @@ static void
 		(int)game->window.size.y - bottom, game->config.c[TEX_FLOOR]);
 }
 
-/*
-** Redesenha a tela inteira: limpa o fundo, depois lança um raio por
-** coluna de pixels (raycasting), calcula a altura da parede vista
-** naquela coluna, e desenha a parede + o teto/chão ao redor dela.
-*/
 void
 	update_screen(t_game *game)
 {
@@ -61,11 +51,6 @@ void
 	}
 }
 
-/*
-** Carrega uma textura .xpm do caminho lido no .cub. Se 'path' for NULL
-** (a linha NO/SO/WE/EA sempre define um caminho, então isso não deveria
-** acontecer com um mapa válido), simplesmente não carrega nada.
-*/
 static int
 	load_tex(t_window *window, t_tex *tex, char *path)
 {
@@ -81,10 +66,6 @@ static int
 	return (1);
 }
 
-/*
-** Carrega as 4 texturas de parede (Norte/Sul/Oeste/Leste) definidas
-** no .cub. Se qualquer uma falhar ao carregar, retorna 0 (erro).
-*/
 int
 	load_textures(t_game *game)
 {

@@ -12,11 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Varre o mapa célula por célula procurando o caractere de spawn
-** (N/S/E/W) e guarda essa posição (centralizada no meio da célula,
-** por isso o "+ .5" no final) como ponto inicial da câmera.
-*/
 void
 	find_start_pos(t_config *config, t_camera *camera)
 {
@@ -43,13 +38,6 @@ void
 	camera->pos.y += .5;
 }
 
-/*
-** Define a direção inicial da câmera (dir) de acordo com a letra de
-** spawn encontrada (N/S/E/W), e a partir dela deriva x_dir (vetor
-** perpendicular) e plane = -fov * x_dir (plano de câmera, usado para
-** abrir o campo de visão). Depois apaga a letra do mapa (vira '0',
-** célula livre), já que ela só servia para indicar o ponto de partida.
-*/
 void
 	find_start_angle(t_config *config, t_camera *camera)
 {
@@ -71,13 +59,6 @@ void
 		+ (int)floor(camera->pos.x)] = '0';
 }
 
-/*
-** Move a câmera para frente (direction == 0) ou para trás (direction == 1)
-** na direção que ela está olhando (c->dir). Move X e Y em separado, e só
-** aplica cada um se a célula de destino existir e for pisável (WALKABLE:
-** nem parede '1', nem o espaço vazio fora do labirinto), permitindo
-** "deslizar" ao longo de uma parede em vez de travar de vez.
-*/
 int
 	move_camera(t_game *game, int direction)
 {
@@ -102,13 +83,6 @@ int
 	return (1);
 }
 
-/*
-** Move a câmera lateralmente (strafe), usando o vetor perpendicular
-** à direção do olhar (x_dir) em vez do próprio dir. Mesma lógica de
-** colisão de move_camera(). O "+ 0.00001" evita ficar exatamente em
-** cima de uma linha da grade, caso que faria floor() arredondar para
-** a célula errada.
-*/
 int
 	move_perp_camera(t_game *game, int direction)
 {
@@ -133,13 +107,6 @@ int
 	return (1);
 }
 
-/*
-** Gira os três vetores da câmera (direção, plano e direção lateral) pelo
-** ângulo rotate_speed * delta, aplicando a matriz de rotação 2D em cada
-** um. dir==0 gira para a esquerda, dir==1 para a direita -- e como
-** cos(-a) == cos(a) e sin(-a) == -sin(a), basta inverter o seno para
-** trocar o sentido.
-*/
 int
 	rotate_camera(t_game *game, int dir)
 {

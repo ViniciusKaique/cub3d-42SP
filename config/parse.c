@@ -12,10 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Junta os 3 valores (R,G,B) da lista 'str' em um único inteiro
-** 0xRRGGBB. Retorna -1 se algum valor estiver fora de [0,255].
-*/
 static int	str_to_color(t_str *str)
 {
 	int	i;
@@ -36,11 +32,6 @@ static int	str_to_color(t_str *str)
 	return (color);
 }
 
-/*
-** Trata uma linha "F R,G,B" ou "C R,G,B" (cor do chão/teto).
-** Valida que só existem dígitos, vírgulas e espaços, separa o
-** identificador do valor, depois separa R,G,B pela vírgula.
-*/
 static int	parse_color(t_config *config, int key, char const *line)
 {
 	int				i;
@@ -70,11 +61,6 @@ static int	parse_color(t_config *config, int key, char const *line)
 	return ((str_clear(&str[0]) || str_clear(&str[1])) | 1);
 }
 
-/*
-** Identifica o tipo de uma linha do .cub pelos seus 2 primeiros
-** caracteres. Qualquer linha que não comece com um identificador
-** conhecido é tratada como conteúdo do mapa (C_MAP).
-*/
 static int	config_key(char const *line)
 {
 	if (line[0] == 'N' && line[1] == 'O')
@@ -92,11 +78,6 @@ static int	config_key(char const *line)
 	return (C_MAP);
 }
 
-/*
-** Delega uma linha NO/SO/WE/EA/F/C para parse_texture ou parse_color,
-** e marca o identificador como já visto. Separado de parse_line() só
-** para manter as duas funções curtas.
-*/
 static int
 	parse_element(t_config *config, int key, char const *line)
 {
@@ -111,15 +92,6 @@ static int
 	return (1);
 }
 
-/*
-** Processa uma linha lida do .cub e decide o que fazer com ela:
-** - linha vazia: só marca que já vimos uma linha vazia (usada para
-**   permitir linhas em branco dentro do próprio mapa);
-** - linha repetida de um identificador que já apareceu, ou qualquer
-**   elemento fora de ordem depois que o mapa já começou: erro;
-** - NO/SO/WE/EA/F/C: delega para parse_element;
-** - qualquer outra coisa: é uma linha do mapa, guardada em map_buffer.
-*/
 int
 	parse_line(t_config *config, char const *line, t_str **map_buffer)
 {

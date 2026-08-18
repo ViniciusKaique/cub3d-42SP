@@ -12,12 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Copia para *line todo o conteúdo guardado até o primeiro '\n'
-** (sem incluir o '\n'), liberando os pedaços já consumidos e
-** deslocando o restante da linha seguinte para o início do buffer.
-** Retorna 1 se ainda sobrou conteúdo não lido no fd, 0 caso contrário.
-*/
 static int
 	write_next_line(t_str **str, char **line)
 {
@@ -47,10 +41,6 @@ static int
 	return (1);
 }
 
-/*
-** Remove o nó 'node' da lista (religando 'prev' em 'next', se houver
-** um nó anterior) e libera sua memória. Usada só por free_all().
-*/
 static void
 	remove_fd(t_fd *node, t_fd *prev, t_fd *next)
 {
@@ -60,11 +50,6 @@ static void
 		prev->next = next;
 }
 
-/*
-** Libera a lista de descritores 'list'. Se 'fd' for negativo, libera tudo
-** (erro fatal); senão libera só o nó daquele fd específico (fim de arquivo
-** normal). 'buf' é um buffer solto extra para liberar junto, se houver.
-*/
 int
 	free_all(t_fd **list, int fd, char *buf)
 {
@@ -95,12 +80,6 @@ int
 	return (0);
 }
 
-/*
-** Acha (ou cria) o nó do fd, garante que exista pelo menos uma linha
-** completa guardada (lendo mais do arquivo se preciso), e devolve o
-** resultado dessa leitura (0/1), ou um valor negativo (já com toda a
-** limpeza feita) se algo tiver falhado.
-*/
 static int
 	start_read(t_fd **list, int fd, t_fd **current, int *read_rem)
 {
@@ -123,13 +102,6 @@ static int
 	return (r);
 }
 
-/*
-** Função pública do get_next_line: devolve, uma chamada por vez, a
-** próxima linha de 'fd' (sem o '\n'). Devolve 1 enquanto houver linha,
-** 0 no fim do arquivo (ou erro). *line é alocado internamente; quem
-** chama deve dar free() depois de usar. 'list' é static para lembrar
-** o estado de cada fd entre uma chamada e a próxima.
-*/
 int
 	get_next_line(int fd, char **line)
 {

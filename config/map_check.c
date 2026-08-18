@@ -12,12 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Largura do mapa = comprimento da linha MAIS LONGA. O subject permite
-** mapas irregulares (linhas de tamanhos diferentes), então não exigimos
-** um retângulo: as linhas mais curtas são completadas com espaços em
-** copy_map(), e check_closed() é que garante que o mapa está fechado.
-*/
 int
 	map_width(t_str *map_buffer)
 {
@@ -35,10 +29,6 @@ int
 	return (max);
 }
 
-/*
-** Confirma que o mapa só contém os caracteres permitidos pelo subject
-** (" 01NSEW"). O comprimento de cada linha não importa aqui.
-*/
 int
 	check_valid(t_str *map_buffer)
 {
@@ -58,14 +48,6 @@ int
 	return (1);
 }
 
-/*
-** Copia o mapa (lista de linhas de texto) para o array final de int
-** usado durante o jogo. Cada linha é preenchida até config->columns com
-** espaços, o que mantém as colunas alinhadas em mapas irregulares (os
-** espaços NÃO são removidos: eles são o "vazio" fora do labirinto).
-** Devolve quantas células de spawn (N/S/E/W) foram encontradas -- o
-** mapa só é válido se for exatamente 1.
-*/
 int
 	copy_map(t_config *config, t_str *map_buffer, int *map)
 {
@@ -96,11 +78,6 @@ int
 	return (has_camera);
 }
 
-/*
-** Diz se a célula (x,y) tem alguma "fuga": um dos 4 vizinhos está fora
-** do mapa ou é um espaço (vazio). O índice i escolhe o vizinho:
-** 0 = direita, 1 = esquerda, 2 = baixo, 3 = cima.
-*/
 static int
 	is_open_cell(t_config *config, int *map, int x, int y)
 {
@@ -122,13 +99,6 @@ static int
 	return (0);
 }
 
-/*
-** Garante que o labirinto está cercado por paredes: TODA célula onde o
-** jogador pode estar ('0' ou o spawn) precisa ter os 4 vizinhos dentro
-** do mapa e diferentes de espaço. Como o movimento é aplicado em X e Y
-** separadamente (ver move_camera), impedir vazamento nos 4 vizinhos
-** basta para o jogador nunca escapar do labirinto.
-*/
 int
 	check_closed(t_config *config, int *map)
 {

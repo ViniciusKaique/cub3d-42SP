@@ -12,11 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Avança o raio para a próxima linha de grade: escolhe o eixo (X ou Y)
-** cuja próxima linha está mais perto e avança só nesse eixo. Devolve
-** 1 se o avanço foi no eixo Y (colisão "side"), 0 se foi no eixo X.
-*/
 static int
 	step_ray(t_raysult *ray)
 {
@@ -36,12 +31,6 @@ static int
 	return (!next_side);
 }
 
-/*
-** Algoritmo DDA (Digital Differential Analysis): avança célula por
-** célula no mapa (step_ray) até atingir algo que não seja pisável
-** (parede '1' ou o vazio dos mapas irregulares) ou sair dos limites do
-** mapa. No fim, calcula a distância e a direção da parede.
-*/
 void
 	ray_cast(t_game *game, t_raysult *ray, int column)
 {

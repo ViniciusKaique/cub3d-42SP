@@ -12,13 +12,6 @@
 
 #include "cub3d.h"
 
-/*
-** Libera toda a memória do jogo (config, janela, texturas) e encerra
-** o processo com o código passado (exit() não retorna, mas a função
-** ainda "return" o código pra manter uma assinatura int). É o único
-** ponto de saída do programa, usado no fechamento limpo (ESC / X) e
-** também nos erros (via exit_error).
-*/
 int
 	exit_game(t_game *game, int code)
 {
@@ -29,12 +22,6 @@ int
 	return (code);
 }
 
-/*
-** Função central de erro: imprime a mensagem no formato exigido pelo
-** subject ("Error\n" + mensagem, só se 'str' não for NULL) e libera
-** tudo (config/janela/texturas) através de exit_game() antes de
-** encerrar o programa com EXIT_FAILURE.
-*/
 int
 	exit_error(t_game *game, char const *str)
 {
@@ -48,15 +35,6 @@ int
 	return (EXIT_FAILURE);
 }
 
-/*
-** Inicializa toda a struct t_game com valores neutros/NULL, ANTES de
-** sabermos se o argumento do programa ou o mapa são válidos: config
-** com seus valores padrão, nenhuma tecla de movimento pressionada,
-** nenhuma textura carregada e nenhuma janela/imagem da miniLibX
-** criada ainda. Assim, se precisarmos abortar cedo (ex: sem
-** argumento), exit_game() só vai encontrar ponteiros NULL para
-** liberar, nunca lixo de memória não inicializada da stack.
-*/
 void
 	init_game(t_game *game)
 {
@@ -75,13 +53,6 @@ void
 	game->window.screen.img = NULL;
 }
 
-/*
-** Segunda etapa da inicialização, chamada só depois que sabemos que o
-** mapa é válido: cria a janela (e ajusta o fov), acha a célula do
-** mapa com N/S/E/W e o ângulo inicial da câmera, carrega as imagens
-** .xpm das texturas de parede, e pré-calcula as tabelas usadas no
-** raycasting (ângulo de cada coluna, seno/cosseno de rotação).
-*/
 int
 	finish_init(t_game *game)
 {
@@ -98,11 +69,6 @@ int
 	return (1);
 }
 
-/*
-** Função executada quando o usuário clica no 'X' para fechar a janela
-** do jogo. O subject exige que isso feche a janela e encerre o
-** programa de forma limpa, exatamente como o exit_game() já faz.
-*/
 int
 	exit_hook(t_game *game)
 {

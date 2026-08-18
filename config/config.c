@@ -12,16 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Preenche 'config' com os valores padrão antes de ler o arquivo .cub:
-** tamanho de janela padrão, nenhuma textura carregada, cores de parede
-** "de reserva" (usadas se uma textura não carregar), e nenhum elemento
-** do .cub marcado como já lido (config->set).
-**
-** move_speed está em CÉLULAS POR SEGUNDO e rotate_speed em RADIANOS POR
-** SEGUNDO (2 rad/s ≈ 115°/s): as duas são multiplicadas pelo delta time
-** do frame, então não dependem da velocidade da máquina.
-*/
 void	init_config(t_config *config)
 {
 	int	i;
@@ -48,9 +38,6 @@ void	init_config(t_config *config)
 		config->set[i++] = 0;
 }
 
-/*
-** Libera a memória alocada dentro de 'config' (caminhos de textura e mapa).
-*/
 int	clear_config(t_config *config)
 {
 	int	i;
@@ -69,11 +56,6 @@ int	clear_config(t_config *config)
 	return (0);
 }
 
-/*
-** Recorta os espaços em branco no início/fim de 'line' a partir do
-** índice 'start' e devolve uma cópia alocada só do caminho do arquivo.
-** Usado para ler o caminho depois do identificador (NO/SO/WE/EA).
-*/
 static char	*path_from_line(int start, char const *line)
 {
 	int		start_def;
@@ -94,10 +76,6 @@ static char	*path_from_line(int start, char const *line)
 	return (path);
 }
 
-/*
-** Converte o identificador (C_NO/C_SO/C_WE/C_EA) no índice usado nos
-** arrays de textura (TEX_NORTH..TEX_EAST).
-*/
 static int	texture_index(int key)
 {
 	if (key == C_NO)
@@ -109,10 +87,6 @@ static int	texture_index(int key)
 	return (TEX_EAST);
 }
 
-/*
-** Trata uma linha "NO/SO/WE/EA ./caminho_da_textura", guardando o
-** caminho em config->tex_path no slot correto.
-*/
 int	parse_texture(t_config *config, int key, char const *line)
 {
 	char	*path;

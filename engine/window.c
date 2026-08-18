@@ -12,10 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Cria a imagem (buffer de pixels) usada como "tela" para desenhar o
-** frame antes de mandá-lo para a janela de uma vez (evita piscar).
-*/
 static int
 	init_image(t_window *window, t_image *img)
 {
@@ -27,10 +23,6 @@ static int
 	return (1);
 }
 
-/*
-** Limita o tamanho da janela entre 848x480 e 1920x1080, e ajusta o
-** campo de visão (fov) quando a proporção da tela não é 16:9.
-*/
 static void
 	clamp_window_size(t_window *window, t_config *config)
 {
@@ -49,10 +41,6 @@ static void
 		config->fov = config->fov * ((config->fov / BEST_RATIO) * 2.5);
 }
 
-/*
-** Cria a janela do jogo: define o tamanho pedido (já ajustado por
-** clamp_window_size) e cria a imagem de desenho.
-*/
 int
 	init_window(t_window *window, t_config *config)
 {
@@ -74,9 +62,6 @@ int
 	return (1);
 }
 
-/*
-** Destrói a imagem e a janela da miniLibX (chamado ao encerrar o jogo).
-*/
 int
 	clear_window(t_window *window)
 {
@@ -87,10 +72,6 @@ int
 	return (0);
 }
 
-/*
-** Manda o frame já desenhado (window->screen.img) para a janela.
-** Chamado uma vez por frame, depois que update_screen() termina de desenhar.
-*/
 void
 	update_window(t_game *game)
 {

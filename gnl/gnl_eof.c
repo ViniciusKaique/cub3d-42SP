@@ -12,12 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Espia se ainda há conteúdo além da linha que acabamos de devolver
-** (lendo mais um pedaço de 'fd'), para saber se a próxima chamada
-** ainda tem trabalho a fazer. Retorna 1/0 (achou/não achou mais dados)
-** ou um valor negativo se a leitura ou a alocação falharem.
-*/
 int
 	read_ahead(t_str **str, int fd, t_fd **list)
 {

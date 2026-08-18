@@ -12,10 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Conta os caracteres de 'str' até o terminador nulo ('\0').
-** Equivalente à strlen() da libc.
-*/
 int
 	ft_strlen(char const *str)
 {
@@ -27,11 +23,6 @@ int
 	return (i);
 }
 
-/*
-** Compara duas strings caractere a caractere.
-** Retorna 0 se forem iguais, ou a diferença entre os primeiros
-** bytes diferentes (como a strcmp() da libc). Usada só por ft_endwith.
-*/
 static int
 	ft_strcmp(const char *s1, const char *s2)
 {
@@ -47,11 +38,6 @@ static int
 	return ((unsigned char)s1[i] - (unsigned char)s2[i]);
 }
 
-/*
-** Verifica se o caractere 'c' aparece dentro da string 'set'.
-** Usado, por exemplo, para validar se um caractere do mapa
-** pertence ao conjunto " 01NSEW".
-*/
 int
 	ft_in_set(char c, char const *set)
 {
@@ -67,10 +53,6 @@ int
 	return (0);
 }
 
-/*
-** Verifica se 'str' termina exatamente com a substring 'end'.
-** Usado para checar se o arquivo passado como argumento termina em ".cub".
-*/
 int
 	ft_endwith(char const *str, char const *end)
 {
@@ -84,10 +66,6 @@ int
 	return (!ft_strcmp(str + length - end_length, end));
 }
 
-/*
-** Aloca e devolve uma nova string com 'len' caracteres de 's',
-** começando no índice 'start'. Equivalente à substr() da libft.
-*/
 char
 	*ft_substr(char const *s, int start, int len)
 {

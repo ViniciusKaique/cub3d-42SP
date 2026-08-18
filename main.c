@@ -12,15 +12,6 @@
 
 #include "cub3d.h"
 
-/*
-** Callback executada quando uma tecla é pressionada. game->move,
-** game->x_move e game->rotate são pares de "flags" (campo .x e .y)
-** usados como dois booleanos: move.x = 1 significa "andando para
-** frente", move.y = 1 significa "andando para trás". main_loop() lê
-** essas flags a cada frame para saber se e para que lado mover a
-** câmera. W/S controlam move, A/D controlam x_move (strafe), e as
-** setas esquerda/direita controlam rotate.
-*/
 static int
 	key_press(int keycode, t_game *game)
 {
@@ -39,12 +30,6 @@ static int
 	return (0);
 }
 
-/*
-** Callback executada quando uma tecla é solta (liberada). Zera a
-** mesma flag que key_press() ligou, parando o movimento/rotação
-** correspondente. ESC é tratado aqui e fecha o jogo imediatamente
-** (exigido pelo subject).
-*/
 static int
 	key_release(int keycode, t_game *game)
 {
@@ -65,14 +50,6 @@ static int
 	return (0);
 }
 
-/*
-** Callback do evento Expose, que o servidor X manda sempre que uma parte
-** da janela precisa ser redesenhada: ao destapar a janela, ao restaurar
-** depois de minimizar, ou quando ela volta para dentro da tela. Só marca
-** game->redraw, e o main_loop desenha o frame na iteração seguinte --
-** é isso que mantém o conteúdo da janela consistente sem precisar
-** redesenhar 500 vezes por segundo à toa.
-*/
 static int
 	expose_hook(t_game *game)
 {
@@ -80,22 +57,6 @@ static int
 	return (0);
 }
 
-/*
-** Loop principal do jogo, chamado pela miniLibX a cada frame. Move e/ou
-** gira a câmera conforme as flags ligadas por key_press(), usando o
-** próprio valor de move.y/x_move.y/rotate.y como direção (0 ou 1,
-** já que só um lado de cada par fica ativo por vez).
-**
-** game->redraw começa em 1 (init_game) para o primeiro frame sair antes
-** de qualquer tecla, e volta a 0 depois de desenhar: assim o raycasting
-** (o trabalho caro, uma coluna por pixel de largura) só roda quando a
-** câmera mexeu ou quando chegou um Expose, em vez de rodar em todo
-** frame com o jogador parado.
-**
-** game->delta guarda a duração do frame anterior; move_camera e
-** rotate_camera multiplicam a velocidade por ela para que o jogador ande
-** na mesma velocidade em qualquer máquina.
-*/
 static int
 	main_loop(t_game *game)
 {
@@ -115,14 +76,6 @@ static int
 	return (0);
 }
 
-/*
-** Ponto de entrada: zera 'game' antes de qualquer possível erro (para
-** que exit_error()/exit_game() só encontrem ponteiros NULL, nunca
-** lixo de memória da stack), valida o argumento (exatamente um mapa
-** .cub), faz o parsing do arquivo, cria a janela, carrega as
-** texturas, registra os callbacks de teclado e de fechamento da
-** janela, e entrega o controle ao loop de eventos da miniLibX.
-*/
 int
 	main(int argc, char **argv)
 {

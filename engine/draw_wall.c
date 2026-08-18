@@ -12,11 +12,6 @@
 
 #include "../cub3d.h"
 
-/*
-** Desenha, pixel a pixel, a coluna de tela ocupada pela textura de
-** parede, usando p_tex->x (já calculado por init_draw_wall) e
-** variando p_tex->y conforme desce pela fatia.
-*/
 static void
 	draw_wall_pixels(t_game *g, t_raysult *r, t_tex *tex, t_pos *p_tex)
 {
@@ -36,11 +31,6 @@ static void
 	}
 }
 
-/*
-** Desenha a fatia vertical de parede correspondente a uma coluna de tela.
-** Se a textura dessa direção não carregou, usa a cor de reserva
-** (config->c) em vez de travar o programa.
-*/
 void
 	draw_wall(t_game *g, t_raysult *r)
 {
